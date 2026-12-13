@@ -27,7 +27,6 @@ import dev.ikm.tinkar.entity.graph.DiTreeEntity;
 import dev.ikm.tinkar.terms.ConceptFacade;
 import dev.ikm.tinkar.terms.EntityProxy;
 import dev.ikm.tinkar.terms.KernelConcept;
-import network.ike.komet.complexclause.bootstrap.ComplexClauseBootstrap;
 import network.ike.komet.complexclause.cql.ClauseToCqlProjector;
 import network.ike.komet.complexclause.eval.ClauseEvaluator;
 import network.ike.komet.complexclause.eval.EvaluationContext;
@@ -48,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Validates the complex-clause model, vocabulary bootstrap, CQL projection, and native three-valued
+ * Validates the complex-clause model, its terms in the starter set, CQL projection, and native three-valued
  * evaluation against an in-memory Tinkar datastore.
  */
 class ComplexClausePluginTest {
@@ -73,16 +72,37 @@ class ComplexClausePluginTest {
         return EntityProxy.Concept.make(name, UuidT5Generator.get(ComplexClauseTerms.NAMESPACE, "test:" + name));
     }
 
-    // ---- Bootstrap idempotency -------------------------------------------------------------------
+    // ---- The clause model is the starter set's ----------------------------------------------------
 
     @Test
-    void bootstrapIsIdempotent() {
-        ComplexClauseBootstrap.ensureBootstrapped();
-        assertTrue(ComplexClauseBootstrap.isBootstrapped(), "pattern present after bootstrap");
-        assertFalse(ComplexClauseBootstrap.ensureBootstrapped(), "second bootstrap is a no-op");
-        assertTrue(EntityHandle.get(ComplexClauseTerms.COMPLEX_CONCEPT_CLAUSE_PATTERN)
-                        .entity().filter(e -> !e.canceled()).isPresent(),
-                "pattern entity is in the store");
+    void theStarterSetHasTheClauseModel() {
+        assertTrue(ClauseStore.available(), "the starter set has the Complex concept clause pattern");
+        var pattern = EntityHandle.get(ComplexClauseTerms.COMPLEX_CONCEPT_CLAUSE_PATTERN.publicId()).expectPattern();
+        dev.ikm.tinkar.entity.PatternEntityVersion version =
+                (dev.ikm.tinkar.entity.PatternEntityVersion) pattern.versions().getFirst();
+        assertEquals(ComplexClauseTerms.COMPLEX_CONCEPT_CLAUSE.nid(), version.semanticMeaningNid(),
+                "the pattern's meaning is the clause, which is also the root of a clause's tree");
+        assertEquals(ComplexClauseTerms.CLAUSE_STRUCTURE.nid(), version.semanticPurposeNid());
+        assertEquals(1, version.fieldDefinitions().size(), "one field: the tree");
+        assertEquals(ComplexClauseTerms.CLAUSE_TREE.nid(), version.fieldDefinitions().getFirst().meaningNid());
+        assertEquals(KernelConcept.DITREE_FIELD.nid(), version.fieldDefinitions().getFirst().dataTypeNid());
+    }
+
+    @Test
+    void everyClauseMeaningIsATermOfTheStarterSetAndNoTwoAreTheSame() {
+        java.util.Set<Long> meanings = new java.util.HashSet<>();
+        for (ClauseSemantic semantic : ClauseSemantic.values()) {
+            assertTrue(EntityHandle.get(semantic.meaning.publicId()).entity().isPresent(),
+                    semantic + " names a concept the starter set does not have");
+            assertTrue(meanings.add(semantic.nid), semantic + " has the meaning of another clause kind");
+            assertEquals(semantic, ClauseSemantic.get(semantic.nid));
+        }
+        for (ConceptFacade key : new ConceptFacade[]{ComplexClauseTerms.OPERAND_VALUE, ComplexClauseTerms.OPERAND_UNIT,
+                ComplexClauseTerms.OPERAND_CONCEPT, ComplexClauseTerms.RETRIEVE_PATH, ComplexClauseTerms.SOURCE_LABEL,
+                ComplexClauseTerms.RESOURCE_TYPE}) {
+            assertTrue(EntityHandle.get(key.publicId()).entity().isPresent(),
+                    "a property key names a concept the starter set does not have");
+        }
     }
 
     // ---- Clause store: write, read back, re-author in place ---------------------------------------

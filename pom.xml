@@ -76,7 +76,9 @@
         <!-- Tinkar version for the test-only datastore providers (not managed by komet-bom);
              must match the komet-bom-managed tinkar runtime so module-path service binding works. -->
         <tinkar.version>1.127.7-SNAPSHOT</tinkar.version>
-        <!-- The IKE starter set the tests load, from starter-data-ws, which builds after this repository. -->
+        <!-- The IKE starter set: its generated bindings, which name the terms a clause is written
+             with (IKE-Network/ike-issues#1468), and the knowledge base the tests load. Keep in
+             step with komet-desktop's ike-starter-set.version, which stages the bindings. -->
         <ike-starter-set.version>1-SNAPSHOT</ike-starter-set.version>
         <java.version>27</java.version>
         <!-- Lucene 10.5.1 turns its Vector API code on only up to Java 26 and warns on 27.
@@ -125,6 +127,14 @@
         <dependency>
             <groupId>dev.ikm.tinkar</groupId>
             <artifactId>entity</artifactId>
+        </dependency>
+        <!-- The IKE starter set's generated bindings: the pattern and every term a clause is
+             written with, by the set's own identities (IKE-Network/ike-issues#1468, row KC3).
+             Staged into plugins/ by komet-desktop. -->
+        <dependency>
+            <groupId>network.ike.foundation</groupId>
+            <artifactId>ike-bindings</artifactId>
+            <version>${ike-starter-set.version}</version>
         </dependency>
         <!-- Tinkar common: PrimitiveData, EntityService, UuidT5Generator. -->
         <dependency>

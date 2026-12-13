@@ -37,7 +37,6 @@ import dev.ikm.tinkar.entity.transaction.Transaction;
 import dev.ikm.tinkar.terms.ConceptFacade;
 import dev.ikm.tinkar.terms.EntityProxy;
 import dev.ikm.tinkar.terms.State;
-import network.ike.komet.complexclause.bootstrap.ComplexClauseBootstrap;
 import network.ike.komet.complexclause.cql.ClauseToCqlProjector;
 import network.ike.komet.complexclause.model.Clause;
 import network.ike.komet.complexclause.model.ClauseExpressionBuilder;
@@ -93,7 +92,6 @@ class TextUnderAViewTest {
         long count = new LoadEntitiesFromProtobufFile(PB_STARTER_DATA).compute().getTotalCount();
         assertTrue(count > 0, "Should load entities from the starter-data protobuf file");
 
-        ComplexClauseBootstrap.ensureBootstrapped();
         view = Calculators.View.Default();
         viewThatSelectsNoDescription = aViewThatSelectsNoDescription();
         undescribedNid = writeConceptWithNoDescription(UNDESCRIBED).nid();

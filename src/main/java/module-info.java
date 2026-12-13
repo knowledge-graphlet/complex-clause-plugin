@@ -29,7 +29,8 @@
  *
  * <p>The tool area is discovered via {@link java.util.ServiceLoader}: {@code KlToolArea.Factory}
  * surfaces it on the Journal "+" menu and {@code KlArea.Factory} in the knowledge-layout editor.
- * {@code ServiceLifecycle} idempotently bootstraps the pattern + operator vocabulary.
+ * The pattern and every term a clause is written with are the IKE starter set's; the plugin
+ * writes no term of its own (IKE-Network/ike-issues#1468, row KC3).
  */
 module komet.complexclause {
     // Knowledge-layout SPI: KlToolArea / KlSupplementalArea + SupplementalAreaBlueprint, KlArea,
@@ -45,6 +46,8 @@ module komet.complexclause {
     requires dev.ikm.tinkar.common;
     requires dev.ikm.tinkar.component;
     requires dev.ikm.tinkar.terms;
+    // The IKE starter set's generated bindings: the terms a clause is written with.
+    requires network.ike.foundation.ike.bindings;
 
     requires org.eclipse.collections.api;
     requires org.slf4j;
@@ -60,8 +63,6 @@ module komet.complexclause {
             with network.ike.komet.complexclause.ui.ComplexClauseArea.Factory;
     provides dev.ikm.komet.layout.KlArea.Factory
             with network.ike.komet.complexclause.ui.ComplexClauseArea.Factory;
-    provides dev.ikm.tinkar.common.service.ServiceLifecycle
-            with network.ike.komet.complexclause.bootstrap.ComplexClauseBootstrap;
     // The identity table of clause trees, which tinkar-core's write path correlates by
     // (IKE-Network/ike-issues#1310).
     provides dev.ikm.tinkar.entity.graph.VertexIdentityTable

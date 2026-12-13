@@ -238,12 +238,15 @@ public final class ClauseExpressionBuilder {
 
     // ---- Temporal / interval ---------------------------------------------------------------------
 
-    public ClauseAdaptor.IntervalOpAdaptor IntervalIn(Clause left, Clause right) {
-        return intervalOp(ClauseSemantic.INTERVAL_IN, left, right);
-    }
-
-    public ClauseAdaptor.IntervalOpAdaptor IncludedIn(Clause left, Clause right) {
-        return intervalOp(ClauseSemantic.INCLUDED_IN, left, right);
+    /**
+     * The left operand, a point or a range, lies within the range on the right.
+     *
+     * @param left  the point or the range
+     * @param right the range it is tested against
+     * @return the operator's adaptor
+     */
+    public ClauseAdaptor.IntervalOpAdaptor Within(Clause left, Clause right) {
+        return intervalOp(ClauseSemantic.WITHIN, left, right);
     }
 
     public ClauseAdaptor.IntervalOpAdaptor Overlaps(Clause left, Clause right) {

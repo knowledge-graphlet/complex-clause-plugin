@@ -45,7 +45,6 @@ import javafx.scene.control.TreeItem;
 import javafx.scene.control.TreeView;
 import javafx.scene.layout.BorderPane;
 import network.ike.komet.complexclause.ClauseStore;
-import network.ike.komet.complexclause.bootstrap.ComplexClauseBootstrap;
 import network.ike.komet.complexclause.cql.ClauseToCqlProjector;
 import network.ike.komet.complexclause.eval.ClauseEvaluator;
 import network.ike.komet.complexclause.eval.EvaluationContext;
@@ -169,8 +168,11 @@ public final class ComplexClauseArea extends SupplementalAreaBlueprint implement
             status("Enter a concept UUID");
             return;
         }
+        if (!ClauseStore.available()) {
+            status("This knowledge base has no clause model: its starter set is older than the clause editor needs");
+            return;
+        }
         try {
-            ComplexClauseBootstrap.ensureBootstrapped();
             Optional<ConceptFacade> concept = conceptFor(text);
             if (concept.isEmpty()) {
                 // Nothing is loaded now: the field no longer names what was loaded before, and a

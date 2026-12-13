@@ -23,10 +23,13 @@ import network.ike.komet.complexclause.terms.ComplexClauseTerms;
  * {@code dev.ikm.tinkar.entity.graph.adaptor.axiom.LogicalAxiomSemantic}. Each constant's
  * {@link #nid} is resolved from its meaning concept at class-load time, so a Tinkar datastore must
  * be running before this enum is referenced (the same contract the EL++ {@code LogicalAxiomSemantic}
- * carries). The operator set mirrors the HL7 ELM starter set named in {@code anf-gigaassay-variant-knowledge}.
+ * carries). The operator set mirrors the HL7 ELM starter set named in {@code anf-gigaassay-variant-knowledge};
+ * each meaning is a term of the IKE starter set ({@link ComplexClauseTerms}), and no two constants
+ * have the same one, so a vertex's meaning tells its kind.
  */
 public enum ClauseSemantic {
-    ROOT(ComplexClauseTerms.CLAUSE_DEFINITION_ROOT),
+    /** The root of a clause's tree: the concept that is also the meaning of the pattern. */
+    ROOT(ComplexClauseTerms.COMPLEX_CONCEPT_CLAUSE),
     AND(ComplexClauseTerms.CLAUSE_AND),
     OR(ComplexClauseTerms.CLAUSE_OR),
     NOT(ComplexClauseTerms.CLAUSE_NOT),
@@ -42,8 +45,8 @@ public enum ClauseSemantic {
     PROPERTY(ComplexClauseTerms.CLAUSE_PROPERTY),
     COUNT(ComplexClauseTerms.CLAUSE_COUNT),
     SUM(ComplexClauseTerms.CLAUSE_SUM),
-    INTERVAL_IN(ComplexClauseTerms.CLAUSE_INTERVAL_IN),
-    INCLUDED_IN(ComplexClauseTerms.CLAUSE_INCLUDED_IN),
+    /** A point within a range, or a range within a range. */
+    WITHIN(ComplexClauseTerms.CLAUSE_WITHIN),
     OVERLAPS(ComplexClauseTerms.CLAUSE_OVERLAPS),
     QUANTITY(ComplexClauseTerms.CLAUSE_QUANTITY),
     INTEGER(ComplexClauseTerms.CLAUSE_INTEGER),
@@ -96,8 +99,8 @@ public enum ClauseSemantic {
         return this == QUANTITY || this == INTEGER || this == BOOLEAN || this == CODE;
     }
 
-    /** @return {@code true} for the interval/temporal operators. */
+    /** @return {@code true} for the operators over ranges. */
     public boolean isIntervalOperator() {
-        return this == INTERVAL_IN || this == INCLUDED_IN || this == OVERLAPS;
+        return this == WITHIN || this == OVERLAPS;
     }
 }

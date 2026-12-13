@@ -15,6 +15,7 @@
  */
 package network.ike.komet.complexclause.model;
 
+import dev.ikm.tinkar.entity.graph.DiTreeEntity;
 import dev.ikm.tinkar.entity.graph.VertexIdentityTable;
 import dev.ikm.tinkar.entity.graph.adaptor.axiom.IdentityRule;
 import dev.ikm.tinkar.entity.graph.adaptor.axiom.IdentityRule.Successors;
@@ -45,8 +46,25 @@ import org.eclipse.collections.api.factory.Lists;
  */
 public final class ClauseIdentityTable implements VertexIdentityTable {
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The write path asks this of every tree it writes, in every knowledge base. A knowledge
+     * base built from a starter set older than the clause model has no record for some of the
+     * clause's meanings, and asking such a meaning for its nid would give it one with no record
+     * behind it. So the knowledge base is asked for the clause's pattern first, and no meaning is
+     * asked for its nid before the pattern is there.
+     */
+    @Override
+    public boolean covers(DiTreeEntity tree) {
+        return ComplexClauseTerms.inKnowledgeBase() && VertexIdentityTable.super.covers(tree);
+    }
+
     @Override
     public boolean covers(long meaningNid) {
+        if (!ComplexClauseTerms.inKnowledgeBase()) {
+            return false;
+        }
         for (ClauseSemantic semantic : ClauseSemantic.values()) {
             if (semantic.nid == meaningNid) {
                 return true;
@@ -70,7 +88,7 @@ public final class ClauseIdentityTable implements VertexIdentityTable {
         return switch (semantic) {
             case AND, OR -> rule(Successors.OPERANDS);
             case EQUAL, GREATER, GREATER_OR_EQUAL, LESS, LESS_OR_EQUAL, IN,
-                 INTERVAL_IN, INCLUDED_IN, OVERLAPS -> rule(Successors.ORDERED);
+                 WITHIN, OVERLAPS -> rule(Successors.ORDERED);
             case NOT, EXISTS, COUNT, SUM -> rule(Successors.SOLE);
             case ROOT -> rule(Successors.OPTIONAL);
             case RETRIEVE -> rule(Successors.OPTIONAL, ComplexClauseTerms.RESOURCE_TYPE, ComplexClauseTerms.OPERAND_CONCEPT);

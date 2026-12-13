@@ -15,133 +15,127 @@
  */
 package network.ike.komet.complexclause.terms;
 
-import dev.ikm.tinkar.common.util.uuid.UuidT5Generator;
-import dev.ikm.tinkar.terms.EntityProxy;
+import dev.ikm.tinkar.common.service.PrimitiveData;
+import dev.ikm.tinkar.terms.ConceptFacade;
+import dev.ikm.tinkar.terms.PatternFacade;
+import network.ike.foundation.ike.bindings.IkeConcept;
+import network.ike.foundation.ike.bindings.IkePattern;
 
 import java.util.UUID;
 
 /**
- * Stable terminology for the complex-clause (Layer-2 / computable-logic) vocabulary: the pattern,
- * the field meaning/purpose, the HL7-ELM-mirroring operator concepts, and the vertex property keys.
+ * The terms a complex concept clause is written with: the pattern, its meaning, purpose and field,
+ * the meaning of each vertex of a clause's tree, and the keys of the properties a vertex has.
  *
- * <p>Every identifier is a type-5 UUID derived over a fixed {@link #NAMESPACE}, so a clause authored
- * on one machine resolves to the same concepts on another (the IKE Syncthing/Git workspace spans two
- * machines) and the vocabulary is a clean lift-and-shift if it is later promoted into tinkar-core.
+ * <p>Every one is a term of the IKE starter set, named here by what it is in a clause
+ * (IKE-Network/ike-issues#1468, row KC3; IKE-Network/ike-issues#1091). The operators are the
+ * constructs the starter set already has for the same thing in CQL and ELM, so a clause's And is
+ * the concept a CQL {@code and} names. The plugin once made 32 concepts and a pattern of its own
+ * for these, in a namespace of its own, and wrote them into a knowledge base when the editor was
+ * first used; it writes none now, and a clause kept under those identities is not read.
  */
 public final class ComplexClauseTerms {
 
     private ComplexClauseTerms() {
     }
 
-    /** Fixed type-5 namespace for all complex-clause identifiers. */
+    /**
+     * The namespace the plugin once made its own terms in. No term is made in it now; the tests
+     * make their own concepts in it.
+     */
     public static final UUID NAMESPACE = UUID.fromString("b9c8a7d6-e5f4-4a3b-8c2d-1e0f9a8b7c6d");
 
-    private static EntityProxy.Concept concept(String name, String key) {
-        return EntityProxy.Concept.make(name, UuidT5Generator.get(NAMESPACE, "network.ike.komet.complexclause:" + key));
-    }
+    // ---- Pattern, its meaning, purpose and field -------------------------------------------------
 
-    private static EntityProxy.Pattern pattern(String name, String key) {
-        return EntityProxy.Pattern.make(name, UuidT5Generator.get(NAMESPACE, "network.ike.komet.complexclause:" + key));
-    }
+    /** The meaning of the pattern, and of the root vertex of a clause's tree. */
+    public static final ConceptFacade COMPLEX_CONCEPT_CLAUSE = IkeConcept.COMPLEX_CONCEPT_CLAUSE;
+    /** The purpose of the pattern: to keep a clause as one tree. */
+    public static final ConceptFacade CLAUSE_STRUCTURE = IkeConcept.COMPLEX_CONCEPT_CLAUSE_STRUCTURE;
+    /** The one field of the pattern: the tree that is the clause. */
+    public static final ConceptFacade CLAUSE_TREE = IkeConcept.COMPLEX_CONCEPT_CLAUSE_TREE;
+    /** One clause of a complex concept, as one tree; the component it refers to is the concept. */
+    public static final PatternFacade COMPLEX_CONCEPT_CLAUSE_PATTERN = IkePattern.COMPLEX_CONCEPT_CLAUSE_PATTERN;
 
-    // ---- Pattern + field meaning/purpose ---------------------------------------------------------
+    /** Set once the knowledge base has been seen to have the clause's pattern; it does not lose it. */
+    private static volatile boolean patternSeen;
 
-    /** Purpose of the clause facet: computable logic that EL++ cannot carry. */
-    public static final EntityProxy.Concept COMPUTABLE_LOGIC =
-            concept("Computable logic (complex clause)", "COMPUTABLE_LOGIC");
-    /** Meaning of the pattern: a complex concept clause. */
-    public static final EntityProxy.Concept COMPLEX_CONCEPT_CLAUSE =
-            concept("Complex concept clause", "COMPLEX_CONCEPT_CLAUSE");
-    /** Meaning of the single DiTree field: the clause definition graph. */
-    public static final EntityProxy.Concept CLAUSE_DEFINITION_GRAPH =
-            concept("Complex concept clause definition graph", "CLAUSE_DEFINITION_GRAPH");
     /**
-     * The complex-concept-clause pattern. One {@code DITREE} field (the Layer-2 expression tree),
-     * referenced component = the Complex Concept it constrains. Sits alongside the concept's EL++
-     * stated/inferred axiom semantics — "one concept, two patterns".
+     * Whether the knowledge base has the clause's terms, asked without giving any of them a nid:
+     * it is asked whether it knows the identity of the clause's pattern. One built from a starter
+     * set older than 2026-12 does not. Ask this before asking a clause term for its nid in code
+     * that runs whether or not a clause is being read or written.
+     *
+     * @return {@code true} when the knowledge base knows the clause's pattern
      */
-    public static final EntityProxy.Pattern COMPLEX_CONCEPT_CLAUSE_PATTERN =
-            pattern("Complex Concept Clause Pattern", "COMPLEX_CONCEPT_CLAUSE_PATTERN");
+    public static boolean inKnowledgeBase() {
+        if (patternSeen) {
+            return true;
+        }
+        boolean known = PrimitiveData.get().hasPublicId(COMPLEX_CONCEPT_CLAUSE_PATTERN.publicId());
+        if (known) {
+            patternSeen = true;
+        }
+        return known;
+    }
 
-    // ---- Clause graph root -----------------------------------------------------------------------
+    // ---- Connectives: three outcomes, as CQL's ---------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_DEFINITION_ROOT =
-            concept("Clause definition root", "CLAUSE_DEFINITION_ROOT");
-
-    // ---- Connectives -----------------------------------------------------------------------------
-
-    public static final EntityProxy.Concept CLAUSE_AND = concept("Clause And", "CLAUSE_AND");
-    public static final EntityProxy.Concept CLAUSE_OR = concept("Clause Or", "CLAUSE_OR");
-    public static final EntityProxy.Concept CLAUSE_NOT = concept("Clause Not", "CLAUSE_NOT");
+    public static final ConceptFacade CLAUSE_AND = IkeConcept.PRESENCE_AND;
+    public static final ConceptFacade CLAUSE_OR = IkeConcept.PRESENCE_OR;
+    public static final ConceptFacade CLAUSE_NOT = IkeConcept.PRESENCE_NOT;
 
     // ---- Comparisons -----------------------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_EQUAL = concept("Clause Equal", "CLAUSE_EQUAL");
-    public static final EntityProxy.Concept CLAUSE_GREATER = concept("Clause Greater", "CLAUSE_GREATER");
-    public static final EntityProxy.Concept CLAUSE_GREATER_OR_EQUAL =
-            concept("Clause Greater or equal", "CLAUSE_GREATER_OR_EQUAL");
-    public static final EntityProxy.Concept CLAUSE_LESS = concept("Clause Less", "CLAUSE_LESS");
-    public static final EntityProxy.Concept CLAUSE_LESS_OR_EQUAL =
-            concept("Clause Less or equal", "CLAUSE_LESS_OR_EQUAL");
+    public static final ConceptFacade CLAUSE_EQUAL = IkeConcept.EQUAL_TO;
+    public static final ConceptFacade CLAUSE_GREATER = IkeConcept.GREATER_THAN;
+    public static final ConceptFacade CLAUSE_GREATER_OR_EQUAL = IkeConcept.GREATER_THAN_OR_EQUAL_TO;
+    public static final ConceptFacade CLAUSE_LESS = IkeConcept.LESS_THAN;
+    public static final ConceptFacade CLAUSE_LESS_OR_EQUAL = IkeConcept.LESS_THAN_OR_EQUAL_TO;
 
-    // ---- Existence -------------------------------------------------------------------------------
+    // ---- Existence and membership ----------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_EXISTS = concept("Clause Exists", "CLAUSE_EXISTS");
-    public static final EntityProxy.Concept CLAUSE_IN = concept("Clause In (value set)", "CLAUSE_IN");
+    public static final ConceptFacade CLAUSE_EXISTS = IkeConcept.EXISTENCE;
+    /** A concept's membership of a concept set. */
+    public static final ConceptFacade CLAUSE_IN = IkeConcept.CONCEPT_SET_MEMBERSHIP;
 
     // ---- Terminology -----------------------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_VALUE_SET_REF =
-            concept("Clause Value set reference", "CLAUSE_VALUE_SET_REF");
-    public static final EntityProxy.Concept CLAUSE_RETRIEVE = concept("Clause Retrieve", "CLAUSE_RETRIEVE");
+    /** A fixed concept set, which is what a CQL value set is. */
+    public static final ConceptFacade CLAUSE_VALUE_SET_REF = IkeConcept.MEMBER_OF_REFERENCE_SET;
+    public static final ConceptFacade CLAUSE_RETRIEVE = IkeConcept.STATEMENT_RETRIEVAL;
 
     // ---- Navigation ------------------------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_PROPERTY = concept("Clause Property (path)", "CLAUSE_PROPERTY");
+    public static final ConceptFacade CLAUSE_PROPERTY = IkeConcept.PROPERTY_ACCESS;
 
     // ---- Aggregate -------------------------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_COUNT = concept("Clause Count", "CLAUSE_COUNT");
-    public static final EntityProxy.Concept CLAUSE_SUM = concept("Clause Sum", "CLAUSE_SUM");
+    public static final ConceptFacade CLAUSE_COUNT = IkeConcept.MEASURE_COUNT;
+    public static final ConceptFacade CLAUSE_SUM = IkeConcept.MEASURE_SUM;
 
-    // ---- Temporal / interval ---------------------------------------------------------------------
+    // ---- Ranges ----------------------------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_INTERVAL_IN = concept("Clause In (interval)", "CLAUSE_INTERVAL_IN");
-    public static final EntityProxy.Concept CLAUSE_INCLUDED_IN = concept("Clause Included in", "CLAUSE_INCLUDED_IN");
-    public static final EntityProxy.Concept CLAUSE_OVERLAPS = concept("Clause Overlaps", "CLAUSE_OVERLAPS");
+    /**
+     * A point within a range, and a range within a range: one construct, where the plugin once
+     * had two (In for a point, Included in for a range).
+     */
+    public static final ConceptFacade CLAUSE_WITHIN = IkeConcept.MEASURE_WITHIN;
+    public static final ConceptFacade CLAUSE_OVERLAPS = IkeConcept.MEASURE_OVERLAPS;
 
     // ---- Literals --------------------------------------------------------------------------------
 
-    public static final EntityProxy.Concept CLAUSE_QUANTITY = concept("Clause Quantity literal", "CLAUSE_QUANTITY");
-    public static final EntityProxy.Concept CLAUSE_INTEGER = concept("Clause Integer literal", "CLAUSE_INTEGER");
-    public static final EntityProxy.Concept CLAUSE_BOOLEAN = concept("Clause Boolean literal", "CLAUSE_BOOLEAN");
-    public static final EntityProxy.Concept CLAUSE_CODE = concept("Clause Code literal", "CLAUSE_CODE");
+    public static final ConceptFacade CLAUSE_QUANTITY = IkeConcept.QUANTITY_LITERAL;
+    public static final ConceptFacade CLAUSE_INTEGER = IkeConcept.INTEGER_LITERAL;
+    public static final ConceptFacade CLAUSE_BOOLEAN = IkeConcept.BOOLEAN_LITERAL;
+    public static final ConceptFacade CLAUSE_CODE = IkeConcept.CODE_LITERAL;
 
     // ---- Vertex property keys --------------------------------------------------------------------
 
-    /** Scalar literal value (Float/Integer/Boolean). */
-    public static final EntityProxy.Concept OPERAND_VALUE = concept("Clause operand value", "OPERAND_VALUE");
-    /** UCUM unit string for a Quantity literal. */
-    public static final EntityProxy.Concept OPERAND_UNIT = concept("Clause operand unit (UCUM)", "OPERAND_UNIT");
-    /** Referenced concept: the Layer-1 class of a ValueSetRef/Retrieve filter, or a Code literal. */
-    public static final EntityProxy.Concept OPERAND_CONCEPT = concept("Clause operand concept", "OPERAND_CONCEPT");
-    /** Property/field path (e.g. {@code value}) or a Retrieve alias. */
-    public static final EntityProxy.Concept RETRIEVE_PATH = concept("Clause path or alias", "RETRIEVE_PATH");
-    /** Named source label for a Property (e.g. a CQL define like {@code "BMI determination"}). */
-    public static final EntityProxy.Concept SOURCE_LABEL = concept("Clause source label", "SOURCE_LABEL");
-    /** Retrieve resource type (e.g. a FHIR/QICore resource or an ANF topic). */
-    public static final EntityProxy.Concept RESOURCE_TYPE = concept("Clause resource type", "RESOURCE_TYPE");
-
-    /** All authored concepts, in bootstrap order (meaning/purpose, root, operators, property keys). */
-    public static EntityProxy.Concept[] allConcepts() {
-        return new EntityProxy.Concept[]{
-                COMPUTABLE_LOGIC, COMPLEX_CONCEPT_CLAUSE, CLAUSE_DEFINITION_GRAPH, CLAUSE_DEFINITION_ROOT,
-                CLAUSE_AND, CLAUSE_OR, CLAUSE_NOT,
-                CLAUSE_EQUAL, CLAUSE_GREATER, CLAUSE_GREATER_OR_EQUAL, CLAUSE_LESS, CLAUSE_LESS_OR_EQUAL,
-                CLAUSE_EXISTS, CLAUSE_IN, CLAUSE_VALUE_SET_REF, CLAUSE_RETRIEVE, CLAUSE_PROPERTY,
-                CLAUSE_COUNT, CLAUSE_SUM, CLAUSE_INTERVAL_IN, CLAUSE_INCLUDED_IN, CLAUSE_OVERLAPS,
-                CLAUSE_QUANTITY, CLAUSE_INTEGER, CLAUSE_BOOLEAN, CLAUSE_CODE,
-                OPERAND_VALUE, OPERAND_UNIT, OPERAND_CONCEPT, RETRIEVE_PATH, SOURCE_LABEL, RESOURCE_TYPE
-        };
-    }
+    public static final ConceptFacade OPERAND_VALUE = IkeConcept.COMPLEX_CONCEPT_CLAUSE_OPERAND_VALUE;
+    /** The unit of a quantity, written in UCUM. */
+    public static final ConceptFacade OPERAND_UNIT = IkeConcept.COMPLEX_CONCEPT_CLAUSE_OPERAND_UNIT;
+    public static final ConceptFacade OPERAND_CONCEPT = IkeConcept.COMPLEX_CONCEPT_CLAUSE_OPERAND_CONCEPT;
+    public static final ConceptFacade RETRIEVE_PATH = IkeConcept.COMPLEX_CONCEPT_CLAUSE_PATH_OR_ALIAS;
+    public static final ConceptFacade SOURCE_LABEL = IkeConcept.COMPLEX_CONCEPT_CLAUSE_SOURCE_LABEL;
+    public static final ConceptFacade RESOURCE_TYPE = IkeConcept.COMPLEX_CONCEPT_CLAUSE_RESOURCE_TYPE;
 }

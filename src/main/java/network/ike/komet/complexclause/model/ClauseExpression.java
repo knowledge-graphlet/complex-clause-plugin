@@ -61,7 +61,7 @@ public final class ClauseExpression {
                 case RETRIEVE -> new ClauseAdaptor.RetrieveAdaptor(this, i);
                 case PROPERTY -> new ClauseAdaptor.PropertyAdaptor(this, i);
                 case COUNT, SUM -> new ClauseAdaptor.AggregateAdaptor(this, i);
-                case INTERVAL_IN, INCLUDED_IN, OVERLAPS -> new ClauseAdaptor.IntervalOpAdaptor(this, i);
+                case WITHIN, OVERLAPS -> new ClauseAdaptor.IntervalOpAdaptor(this, i);
                 case QUANTITY, INTEGER, BOOLEAN, CODE -> new ClauseAdaptor.LiteralAdaptor(this, i);
             }
         }

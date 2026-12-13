@@ -19,6 +19,7 @@ import dev.ikm.tinkar.common.id.PublicIds;
 import dev.ikm.tinkar.common.util.uuid.UuidT5Generator;
 import dev.ikm.tinkar.coordinate.stamp.calculator.Latest;
 import dev.ikm.tinkar.coordinate.stamp.calculator.StampCalculator;
+import dev.ikm.tinkar.entity.EntityHandle;
 import dev.ikm.tinkar.entity.EntityService;
 import dev.ikm.tinkar.entity.SemanticEntity;
 import dev.ikm.tinkar.entity.SemanticEntityVersion;
@@ -26,7 +27,6 @@ import dev.ikm.tinkar.entity.graph.DiTreeEntity;
 import dev.ikm.tinkar.entity.transaction.StampedWriter;
 import dev.ikm.tinkar.terms.ConceptFacade;
 import dev.ikm.tinkar.terms.State;
-import network.ike.komet.complexclause.bootstrap.ComplexClauseBootstrap;
 import network.ike.komet.complexclause.model.ClauseExpression;
 import network.ike.komet.complexclause.terms.ComplexClauseTerms;
 
@@ -45,6 +45,18 @@ public final class ClauseStore {
     }
 
     /**
+     * Whether the knowledge base has the clause model: the starter set's pattern for a clause.
+     * One built from a starter set older than 2026-12 does not, and keeps no clause.
+     *
+     * @return {@code true} when a clause can be read and written
+     */
+    public static boolean available() {
+        return ComplexClauseTerms.inKnowledgeBase()
+                && EntityHandle.get(ComplexClauseTerms.COMPLEX_CONCEPT_CLAUSE_PATTERN.publicId())
+                        .entity().filter(e -> !e.canceled()).isPresent();
+    }
+
+    /**
      * Reads the latest complex-concept clause on a concept.
      *
      * @param concept the concept
@@ -52,6 +64,9 @@ public final class ClauseStore {
      * @return the clause expression, or empty if the concept has no clause semantic
      */
     public static Optional<ClauseExpression> readClause(ConceptFacade concept, StampCalculator stamp) {
+        if (!available()) {
+            return Optional.empty();
+        }
         List<SemanticEntity<SemanticEntityVersion>> semantics = EntityService.get().semanticsForComponentOfPattern(
                 concept.nid(), ComplexClauseTerms.COMPLEX_CONCEPT_CLAUSE_PATTERN.nid()).toList();
         for (SemanticEntity<SemanticEntityVersion> semantic : semantics) {
@@ -78,10 +93,14 @@ public final class ClauseStore {
      * @param author      the STAMP author
      * @param module      the STAMP module
      * @param path        the STAMP path
+     * @throws IllegalStateException when the knowledge base lacks the clause model ({@link #available()})
      */
     public static void writeClause(ConceptFacade concept, DiTreeEntity clauseGraph,
                                    ConceptFacade author, ConceptFacade module, ConceptFacade path) {
-        ComplexClauseBootstrap.ensureBootstrapped();
+        if (!available()) {
+            throw new IllegalStateException("This knowledge base has no clause model: it was built from a"
+                    + " starter set that does not have the Complex concept clause pattern.");
+        }
         // The clause is about a concept: its nid is minted under the concept pattern if the store
         // does not hold it yet, since the writer refuses a reference of no known kind
         // (IKE-Network/ike-issues#1313).

@@ -214,8 +214,9 @@ public final class ClauseToCqlProjector {
 
     private static String intervalOperator(ClauseSemantic semantic) {
         return switch (semantic) {
-            case INTERVAL_IN -> "in";
-            case INCLUDED_IN -> "included in";
+            // CQL's "included in" takes a point or an interval on the left; for a point it is the
+            // same test as "in", so one word serves the one construct.
+            case WITHIN -> "included in";
             case OVERLAPS -> "overlaps";
             default -> throw new IllegalStateException("Not an interval operator: " + semantic);
         };
