@@ -18,6 +18,7 @@ package network.ike.komet.complexclause.ui;
 import dev.ikm.komet.framework.ComponentLookup;
 import dev.ikm.komet.framework.view.ViewProperties;
 import dev.ikm.komet.layout.KlArea;
+import dev.ikm.komet.layout.KlMenuIcons;
 import dev.ikm.komet.layout.area.AreaGridSettings;
 import dev.ikm.komet.layout.area.KlToolArea;
 import dev.ikm.komet.layout.preferences.KlPreferencesFactory;
@@ -385,6 +386,16 @@ public final class ComplexClauseArea extends SupplementalAreaBlueprint implement
         @Override
         public String toolName() {
             return TOOL_NAME;
+        }
+
+        /**
+         * The icon of this entry on the Journal "+" menu: a logical "and" in parentheses.
+         *
+         * @return the icon's SVG path on a 16 by 16 grid
+         */
+        @Override
+        public String getMenuIconShape() {
+            return KlMenuIcons.CLAUSE;
         }
 
         @Override
